@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 import swaggerUi from "swagger-ui-express";
 import connectDB from "./config/db.js";
 import { swaggerSpec } from "./config/swagger.js";
+import { UPLOADS_DIR } from "./config/uploads.js";
 
 import authRoutes from "./routes/auth.js";
 import bannerRoutes from "./routes/banners.js";
@@ -27,7 +28,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const NODE_ENV = process.env.NODE_ENV || "development";
 
-// Behind nginx / load balancer on AWS
+// Behind nginx / load balancer
 app.set("trust proxy", 1);
 
 app.use(cors({
@@ -52,6 +53,9 @@ app.use("/api/clubs", clubRoutes);
 app.use("/api/tournaments", tournamentRoutes);
 app.use("/api/owners", ownerRoutes);
 app.use("/api/subadmins", subAdminRoutes);
+
+// Uploaded images (stored on this server)
+app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "30d" }));
 
 // Static website at /
 app.use(express.static(publicDir));

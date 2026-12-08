@@ -1,5 +1,5 @@
 import User from "../models/User.js";
-import { deleteFromS3 } from "../services/s3Service.js";
+import { deleteFile } from "../services/fileService.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
 // @GET /api/subadmins
@@ -56,7 +56,7 @@ export const updateSubAdmin = async (req, res) => {
     user.markModified("password");
   }
   if (req.file) {
-    if (user.imageKey) await deleteFromS3(user.imageKey);
+    if (user.imageKey) await deleteFile(user.imageKey);
     user.imageUrl = req.file.location;
     user.imageKey = req.file.key;
   }
@@ -77,7 +77,7 @@ export const deleteSubAdmin = async (req, res) => {
   if (user.role === "admin")
     return errorResponse(res, "Cannot delete admin", 403);
 
-  if (user.imageKey) await deleteFromS3(user.imageKey);
+  if (user.imageKey) await deleteFile(user.imageKey);
   await user.deleteOne();
   successResponse(res, null, "SubAdmin deleted");
 };

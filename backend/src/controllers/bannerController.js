@@ -1,5 +1,5 @@
 import Banner from "../models/Banner.js";
-import { deleteFromS3 } from "../services/s3Service.js";
+import { deleteFile } from "../services/fileService.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
 // @GET /api/banners
@@ -25,7 +25,7 @@ export const deleteBanner = async (req, res) => {
   const banner = await Banner.findById(req.params.id);
   if (!banner) return errorResponse(res, "Banner not found", 404);
 
-  await deleteFromS3(banner.key);
+  await deleteFile(banner.key);
   await banner.deleteOne();
 
   successResponse(res, null, "Banner deleted");

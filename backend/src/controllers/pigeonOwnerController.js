@@ -1,5 +1,5 @@
 import PigeonOwner from "../models/PigeonOwner.js";
-import { deleteFromS3 } from "../services/s3Service.js";
+import { deleteFile } from "../services/fileService.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
 // @GET /api/owners
@@ -42,7 +42,7 @@ export const updateOwner = async (req, res) => {
   if (!owner) return errorResponse(res, "Owner not found", 404);
 
   if (req.file) {
-    if (owner.key) await deleteFromS3(owner.key);
+    if (owner.key) await deleteFile(owner.key);
     owner.imageUrl = req.file.location;
     owner.key      = req.file.key;
   }
@@ -60,7 +60,7 @@ export const deleteOwner = async (req, res) => {
   const owner = await PigeonOwner.findById(req.params.id);
   if (!owner) return errorResponse(res, "Owner not found", 404);
 
-  if (owner.key) await deleteFromS3(owner.key);
+  if (owner.key) await deleteFile(owner.key);
   await owner.deleteOne();
 
   successResponse(res, null, "Owner deleted");

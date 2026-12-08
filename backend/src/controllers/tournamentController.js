@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import Tournament from "../models/Tournament.js";
-import { deleteFromS3 } from "../services/s3Service.js";
+import { deleteFile } from "../services/fileService.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -345,7 +345,7 @@ export const updateTournament = async (req, res) => {
   if (!canManage(req, tournament)) return errorResponse(res, "Not your tournament", 403);
 
   if (req.file) {
-    if (tournament.posterKey) await deleteFromS3(tournament.posterKey);
+    if (tournament.posterKey) await deleteFile(tournament.posterKey);
     tournament.posterUrl = req.file.location;
     tournament.posterKey = req.file.key;
   }
@@ -400,7 +400,7 @@ export const deleteTournament = async (req, res) => {
   const tournament = await Tournament.findById(req.params.id);
   if (!tournament) return errorResponse(res, "Tournament not found", 404);
 
-  if (tournament.posterKey) await deleteFromS3(tournament.posterKey);
+  if (tournament.posterKey) await deleteFile(tournament.posterKey);
   await tournament.deleteOne();
 
   successResponse(res, null, "Tournament deleted");
